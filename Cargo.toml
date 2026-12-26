@@ -1,0 +1,22 @@
+# 独立小工程：Slint Cupertino 组件画廊（只依赖 slint，不进主 workspace，避免动到根 Cargo.lock）。
+[package]
+name = "qwidget-gallery"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "widget-gallery"
+path = "src/main.rs"
+
+[build-dependencies]
+slint-build = "=1.18.1"
+
+[dependencies]
+slint = { version = "=1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-winit-skia-opengl", "compat-1-18"] }
+
+[profile.dev]
+debug = 0
+
