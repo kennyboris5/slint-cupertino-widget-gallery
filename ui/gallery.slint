@@ -1,0 +1,624 @@
+// Slint Cupertino 组件画廊：每个内置组件一张卡片，卡片内是真实控件，
+// 悬停整张卡片用内置 Tooltip 显示该组件的属性、回调与子项说明。
+
+import {
+    AboutSlint,
+    Button,
+    CheckBox,
+    ComboBox,
+    Date,
+    DatePickerPopup,
+    GroupBox,
+    LineEdit,
+    ListView,
+    Palette,
+    ProgressIndicator,
+    RadioGroup,
+    ScrollView,
+    Slider,
+    SpinBox,
+    Spinner,
+    StandardListView,
+    StandardTableView,
+    StyleMetrics,
+    Switch,
+    TabWidget,
+    TextEdit,
+    Time,
+    TimePickerPopup,
+} from "std-widgets.slint";
+
+// 单张卡片：标题行 + 分隔线 + 预览区；整卡挂一个 Tooltip。
+component GalleryCard inherits Rectangle {
+    in property <string> title;
+    in property <string> kind;
+    in property <string> tip;
+    in property <length> body-height: 132px;
+
+    horizontal-stretch: 1;
+    min-height: root.body-height + 72px;
+    background: Palette.color-scheme == ColorScheme.dark ? #2c2c2e : #ffffff;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Palette.border;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            Text {
+                text: root.title;
+                font-size: 15px;
+                font-weight: 700;
+                color: Palette.foreground;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.kind;
+                font-size: 11px;
+                color: Palette.foreground;
+                opacity: 0.55;
+                vertical-alignment: center;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: "悬停查看参数";
+                font-size: 11px;
+                color: Palette.foreground;
+                opacity: 0.45;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle { height: 1px; background: Palette.border; }
+
+        Rectangle {
+            min-height: root.body-height;
+            clip: true;
+            @children
+        }
+    }
+
+    // 自定义 tooltip 内容：固定宽度、自动换行，明暗两套反色保证对比度。
+    Tooltip {
+        Rectangle {
+            width: 430px;
+            height: tip-layout.preferred-height;
+            background: Palette.color-scheme == ColorScheme.dark ? #f2f2f7 : #1f1f24;
+            border-radius: 8px;
+
+            tip-layout := VerticalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                Text {
+                    text: root.tip;
+                    font-size: 12px;
+                    color: Palette.color-scheme == ColorScheme.dark ? #1c1c1e : #f2f2f7;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}
+
+export component GalleryWindow inherits Window {
+    title: "Slint Cupertino 组件库";
+    width: 1320px;
+    height: 900px;
+    background: Palette.background;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+
+        // 页头
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: "Slint 内置组件库";
+                font-size: 24px;
+                font-weight: 700;
+                color: Palette.foreground;
+            }
+            Text {
+                text: "风格 Cupertino（macOS）　可见组件 20 个　悬停任意卡片查看属性与回调　控件可直接交互";
+                font-size: 13px;
+                color: Palette.foreground;
+                opacity: 0.7;
+            }
+        }
+
+        // 卡片网格
+        ScrollView {
+            VerticalLayout {
+                padding-right: 6px;
+                spacing: 14px;
+
+                GridLayout {
+                    spacing: 14px;
+
+                    Row {
+                    // 1. Button
+                    GalleryCard {
+                        title: "Button";
+                        kind: "按钮";
+                        tip: "Button\n标准按钮。\n\n属性\n  text: string\n  icon: image\n  icon-size: length = 13px\n  primary: bool\n  enabled: bool = true\n  checkable: bool\n  checked: bool\n  colorize-icon: bool\n  has-focus: bool（只读）\n  pressed: bool（只读）\n\n回调\n  clicked()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Button { text: "默认"; }
+                                Button { text: "主要"; primary: true; }
+                                Button { text: "禁用"; enabled: false; }
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Button { text: "可勾选"; checkable: true; checked: true; }
+                                Button { text: "默认勾选"; checkable: true; }
+                            }
+                        }
+                    }
+
+                    // 2. CheckBox
+                    GalleryCard {
+                        title: "CheckBox";
+                        kind: "复选框";
+                        tip: "CheckBox\n复选框。\n\n属性\n  text: string\n  enabled: bool = true\n  font-size: length\n  font-weight: int\n  checked: bool\n  has-focus: bool（只读）\n\n回调\n  toggled()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 8px;
+                            CheckBox { text: "启用自动刷新"; checked: true; }
+                            CheckBox { text: "显示复权价格"; }
+                            CheckBox { text: "禁用状态"; enabled: false; }
+                        }
+                    }
+
+                    // 3. Switch
+                    GalleryCard {
+                        title: "Switch";
+                        kind: "开关";
+                        tip: "Switch\n开关。\n\n属性\n  text: string\n  enabled: bool = true\n  checked: bool\n  has-focus: bool（只读）\n\n回调\n  toggled()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            Switch { text: "开启通知"; checked: true; }
+                            Switch { text: "盘中提醒"; }
+                            Switch { text: "禁用状态"; enabled: false; }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 4. ComboBox
+                    GalleryCard {
+                        title: "ComboBox";
+                        kind: "下拉选择";
+                        tip: "ComboBox\n下拉选择框。\n\n属性\n  model: [string]\n  current-index: int\n  current-value: string\n  enabled: bool = true\n  has-focus: bool（只读）\n\n回调\n  selected(string)";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Text { text: "周期"; color: Palette.foreground; vertical-alignment: center; }
+                                ComboBox {
+                                    width: 150px;
+                                    model: ["日线", "周线", "月线", "季线"];
+                                    current-index: 0;
+                                }
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Text { text: "禁用"; color: Palette.foreground; vertical-alignment: center; }
+                                ComboBox {
+                                    width: 150px;
+                                    enabled: false;
+                                    model: ["前复权", "后复权"];
+                                    current-index: 0;
+                                }
+                            }
+                        }
+                    }
+
+                    // 5. LineEdit
+                    GalleryCard {
+                        title: "LineEdit";
+                        kind: "单行输入";
+                        tip: "LineEdit\n单行输入框。\n\n属性\n  text: string\n  placeholder-text: string\n  read-only: bool\n  enabled: bool = true\n  font-size: length\n  font-family: string\n  font-italic: bool\n  horizontal-alignment: TextHorizontalAlignment\n  input-type: InputType\n  input-method-hints: InputMethodHints\n  has-focus: bool（只读）\n\n回调\n  accepted(text: string)\n  edited(text: string)\n  key-pressed(event: KeyEvent) -> EventResult\n  key-released(event: KeyEvent) -> EventResult";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            LineEdit { text: "600519.SH"; placeholder-text: "输入股票代码"; }
+                            LineEdit { text: "只读内容"; read-only: true; }
+                            LineEdit { placeholder-text: "禁用状态"; enabled: false; }
+                        }
+                    }
+
+                    // 6. TextEdit
+                    GalleryCard {
+                        title: "TextEdit";
+                        kind: "多行输入";
+                        tip: "TextEdit\n多行文本框。\n\n属性\n  text: string\n  placeholder-text: string\n  read-only: bool\n  enabled: bool = true\n  wrap: TextWrap\n  font-size: length\n  font-family: string\n  font-italic: bool\n  horizontal-alignment: TextHorizontalAlignment\n  input-method-hints: InputMethodHints\n  has-focus: bool（只读）\n  visible-width / visible-height: length（只读）\n  content-x / content-y: length\n  content-width / content-height: length\n\n回调\n  edited(text: string)\n  key-pressed(event: KeyEvent) -> EventResult\n  key-released(event: KeyEvent) -> EventResult";
+
+                        VerticalLayout {
+                            alignment: center;
+                            TextEdit {
+                                width: 100%;
+                                height: 106px;
+                                text: "备注：关注成交量变化与均线位置，收盘后复核信号。";
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 7. SpinBox
+                    GalleryCard {
+                        title: "SpinBox";
+                        kind: "数值步进";
+                        tip: "SpinBox\n数值步进框。\n\n属性\n  minimum: int\n  maximum: int\n  value: int\n  step-size: int\n  read-only: bool\n  enabled: bool = true\n  horizontal-alignment: TextHorizontalAlignment\n  has-focus: bool（只读）\n\n回调\n  edited()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Text { text: "持仓数量"; color: Palette.foreground; vertical-alignment: center; }
+                                SpinBox { minimum: 0; maximum: 1000; value: 100; step-size: 10; }
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Text { text: "只读"; color: Palette.foreground; vertical-alignment: center; }
+                                SpinBox { minimum: 0; maximum: 100; value: 50; read-only: true; }
+                            }
+                        }
+                    }
+
+                    // 8. Slider
+                    GalleryCard {
+                        title: "Slider";
+                        kind: "滑块";
+                        tip: "Slider\n滑块。\n\n属性\n  orientation: Orientation\n  minimum: float\n  maximum: float\n  step: float\n  value: float\n  enabled: bool = true\n  has-focus: bool（只读）\n\n回调\n  changed()\n  released()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 14px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: "仓位比例"; color: Palette.foreground; vertical-alignment: center; }
+                                Slider { minimum: 0; maximum: 100; value: 40; step: 5; }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: "禁用状态"; color: Palette.foreground; vertical-alignment: center; }
+                                Slider { minimum: 0; maximum: 100; value: 70; enabled: false; }
+                            }
+                        }
+                    }
+
+                    // 9. ProgressIndicator
+                    GalleryCard {
+                        title: "ProgressIndicator";
+                        kind: "进度条";
+                        tip: "ProgressIndicator\n进度条。\n\n属性\n  progress: float（0 到 1）\n  indeterminate: bool";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 16px;
+                            VerticalLayout {
+                                spacing: 6px;
+                                Text { text: "确定进度 65%"; font-size: 12px; color: Palette.foreground; opacity: 0.7; }
+                                ProgressIndicator { progress: 0.65; }
+                            }
+                            VerticalLayout {
+                                spacing: 6px;
+                                Text { text: "不确定进度"; font-size: 12px; color: Palette.foreground; opacity: 0.7; }
+                                ProgressIndicator { indeterminate: true; }
+                            }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 10. Spinner
+                    GalleryCard {
+                        title: "Spinner";
+                        kind: "加载指示";
+                        tip: "Spinner\n旋转加载指示器。\n\n属性\n  progress: float（0 到 1）\n  indeterminate: bool";
+
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 40px;
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 6px;
+                                Spinner { width: 34px; height: 34px; }
+                                Text { text: "不确定"; font-size: 12px; color: Palette.foreground; opacity: 0.7; horizontal-alignment: center; }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 6px;
+                                Spinner { width: 34px; height: 34px; progress: 0.4; }
+                                Text { text: "确定进度"; font-size: 12px; color: Palette.foreground; opacity: 0.7; horizontal-alignment: center; }
+                            }
+                        }
+                    }
+
+                    // 11. RadioGroup
+                    GalleryCard {
+                        title: "RadioGroup";
+                        kind: "单选组";
+                        tip: "RadioGroup\n单选组，子元素为 RadioButton。\n\n属性\n  title: string\n  enabled: bool = true\n  orientation: Orientation\n  current-value: string（只读）\n  has-focus: bool（只读）\n\n回调\n  selected(value: string)\n\nRadioButton 子项\n  text: string\n  enabled: bool = true\n  checked: bool\n  toggled()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            RadioGroup {
+                                title: "周期";
+                                orientation: Orientation.horizontal;
+                                RadioButton { text: "日线"; }
+                                RadioButton { text: "周线"; }
+                                RadioButton { text: "月线"; }
+                            }
+                        }
+                    }
+
+                    // 12. GroupBox
+                    GalleryCard {
+                        title: "GroupBox";
+                        kind: "分组容器";
+                        tip: "GroupBox\n带标题的分组容器。\n\n属性\n  title: string\n  enabled: bool = true\n  content-padding: length = 8px\n  子元素通过 @children 放入内容区";
+
+                        VerticalLayout {
+                            alignment: center;
+                            GroupBox {
+                                title: "分组标题";
+                                VerticalLayout {
+                                    padding: 6px;
+                                    spacing: 6px;
+                                    Text { text: "分组内的说明文字"; color: Palette.foreground; }
+                                    Button { text: "分组内按钮"; }
+                                }
+                            }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 13. TabWidget
+                    GalleryCard {
+                        title: "TabWidget";
+                        kind: "标签页";
+                        tip: "TabWidget\n标签页容器。\n\n属性\n  current-index: int\n  orientation: Orientation\n  子元素为 Tab\n\nTab 子项\n  title: string\n  内容直接写在 Tab 内";
+
+                        VerticalLayout {
+                            alignment: center;
+                            TabWidget {
+                                height: 104px;
+                                current-index: 0;
+                                Tab {
+                                    title: "行情";
+                                    Text { text: "行情页内容"; color: Palette.foreground; }
+                                }
+                                Tab {
+                                    title: "回测";
+                                    Text { text: "回测页内容"; color: Palette.foreground; }
+                                }
+                                Tab {
+                                    title: "设置";
+                                    Text { text: "设置页内容"; color: Palette.foreground; }
+                                }
+                            }
+                        }
+                    }
+
+                    // 14. ScrollView
+                    GalleryCard {
+                        title: "ScrollView";
+                        kind: "滚动视口";
+                        tip: "ScrollView\n可滚动视口。\n\n属性\n  enabled: bool = true\n  vertical-scrollbar-policy: ScrollBarPolicy\n  horizontal-scrollbar-policy: ScrollBarPolicy\n  mouse-drag-pan-enabled: bool\n  has-focus: bool\n  visible-width / visible-height: length（只读）\n  content-x / content-y: length\n  content-width / content-height: length\n\n回调\n  scrolled()";
+
+                        HorizontalLayout {
+                            alignment: center;
+                            ScrollView {
+                                width: 200px;
+                                height: 108px;
+                                VerticalLayout {
+                                    padding: 6px;
+                                    spacing: 4px;
+                                    for n in 12 : Text {
+                                        text: "可滚动条目 " + (n + 1);
+                                        color: Palette.foreground;
+                                        font-size: 13px;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // 15. ListView
+                    GalleryCard {
+                        title: "ListView";
+                        kind: "子元素列表";
+                        tip: "ListView\n基于子元素的列表视图，继承 ScrollView。\n\n属性\n  enabled: bool = true\n  vertical-scrollbar-policy: ScrollBarPolicy\n  horizontal-scrollbar-policy: ScrollBarPolicy\n  mouse-drag-pan-enabled: bool\n  has-focus: bool\n  visible-width / visible-height: length（只读）\n  content-x / content-y: length\n  content-width / content-height: length\n\n回调\n  scrolled()\n  子元素用 for 生成列表项";
+
+                        HorizontalLayout {
+                            alignment: center;
+                            ListView {
+                                width: 200px;
+                                height: 108px;
+                                for item in ["贵州茅台", "宁德时代", "招商银行", "中芯国际", "比亚迪", "中国平安"] : Rectangle {
+                                    height: 26px;
+                                    Text {
+                                        text: item;
+                                        color: Palette.foreground;
+                                        font-size: 13px;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 16. StandardListView
+                    GalleryCard {
+                        title: "StandardListView";
+                        kind: "标准列表";
+                        tip: "StandardListView\n基于模型的标准列表。\n\n属性\n  model: [StandardListViewItem]（每项含 text）\n  current-item: int = -1\n\n回调\n  current-item-changed(current-item: int)\n  item-pointer-event(item: int, event: PointerEvent, position: Point)";
+
+                        HorizontalLayout {
+                            alignment: center;
+                            StandardListView {
+                                width: 220px;
+                                height: 108px;
+                                current-item: 0;
+                                model: [
+                                    { text: "贵州茅台 600519" },
+                                    { text: "宁德时代 300750" },
+                                    { text: "招商银行 600036" },
+                                    { text: "中芯国际 688981" },
+                                    { text: "比亚迪 002594" },
+                                ];
+                            }
+                        }
+                    }
+
+                    // 17. StandardTableView
+                    GalleryCard {
+                        title: "StandardTableView";
+                        kind: "标准表格";
+                        tip: "StandardTableView\n标准表格视图。\n\n属性\n  rows: [[StandardListViewItem]]\n  columns: [TableColumn]（title, width, min-width, horizontal-stretch, sort-order）\n  current-row: int = -1\n  current-sort-column: int（只读）\n  enabled: bool = true\n  vertical-scrollbar-policy: ScrollBarPolicy\n  horizontal-scrollbar-policy: ScrollBarPolicy\n  visible-width / visible-height: length（只读）\n  content-x / content-y / content-width / content-height\n\n回调\n  sort-ascending(column: int)\n  sort-descending(column: int)\n  row-pointer-event(row: int, event: PointerEvent, position: Point)\n  current-row-changed(current-row: int)";
+
+                        HorizontalLayout {
+                            alignment: center;
+                            StandardTableView {
+                                width: 100%;
+                                height: 112px;
+                                current-row: 0;
+                                columns: [
+                                    { title: "代码", width: 96px },
+                                    { title: "名称", width: 100px },
+                                    { title: "涨跌幅", width: 88px },
+                                ];
+                                rows: [
+                                    [{ text: "600519.SH" }, { text: "贵州茅台" }, { text: "+1.25%" }],
+                                    [{ text: "300750.SZ" }, { text: "宁德时代" }, { text: "-0.86%" }],
+                                    [{ text: "600036.SH" }, { text: "招商银行" }, { text: "+0.42%" }],
+                                    [{ text: "688981.SH" }, { text: "中芯国际" }, { text: "+2.10%" }],
+                                ];
+                            }
+                        }
+                    }
+
+                    // 18. DatePickerPopup
+                    GalleryCard {
+                        title: "DatePickerPopup";
+                        kind: "日期弹窗";
+                        tip: "DatePickerPopup\n日期选择弹窗，继承 PopupWindow。\n\n属性\n  title: string = \"Select date\"\n  date: Date（year, month, day）\n  is-open: bool（只读）\n\n方法\n  show()\n  close()\n\n回调\n  accepted(date: Date)\n  canceled()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            Button {
+                                text: "打开日期选择器";
+                                clicked => { date-popup.show(); }
+                            }
+                            picked-date := Text {
+                                text: "2026-12-19";
+                                font-size: 12px;
+                                color: Palette.foreground;
+                                opacity: 0.7;
+                                horizontal-alignment: center;
+                            }
+                        }
+
+                        date-popup := DatePickerPopup {
+                            title: "选择日期";
+                            date: { year: 2026, month: 12, day: 19 };
+                            accepted(d) => { picked-date.text = "\{d.year}-\{d.month}-\{d.day}"; }
+                        }
+                    }
+
+                    }
+
+                    Row {
+                    // 19. TimePickerPopup
+                    GalleryCard {
+                        title: "TimePickerPopup";
+                        kind: "时间弹窗";
+                        tip: "TimePickerPopup\n时间选择弹窗，继承 PopupWindow。\n\n属性\n  title: string = \"Select time\"\n  time: Time（hour, minute, second）\n  use-24-hour-format: bool\n  is-open: bool（只读）\n\n方法\n  show()\n  close()\n\n回调\n  accepted(time: Time)\n  canceled()";
+
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            Button {
+                                text: "打开时间选择器";
+                                clicked => { time-popup.show(); }
+                            }
+                            picked-time := Text {
+                                text: "09:30";
+                                font-size: 12px;
+                                color: Palette.foreground;
+                                opacity: 0.7;
+                                horizontal-alignment: center;
+                            }
+                        }
+
+                        time-popup := TimePickerPopup {
+                            title: "选择时间";
+                            use-24-hour-format: true;
+                            time: { hour: 9, minute: 30, second: 0 };
+                            accepted(t) => { picked-time.text = "\{t.hour}:\{t.minute}"; }
+                        }
+                    }
+
+                    // 20. AboutSlint
+                    GalleryCard {
+                        title: "AboutSlint";
+                        kind: "标识组件";
+                        tip: "AboutSlint\nSlint 标识与版本展示。\n\n属性\n  无专用入参，自适应父容器尺寸\n  展示当前 Slint 版本与官网地址";
+
+                        VerticalLayout {
+                            alignment: center;
+                            AboutSlint { height: 100px; }
+                        }
+                    }
+
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                }
+
+                Text {
+                    text: "说明：布局容器 VerticalBox、HorizontalBox、GridBox，全局对象 Palette、StyleMetrics，以及枚举 StandardButton 不单独占卡片。";
+                    font-size: 12px;
+                    color: Palette.foreground;
+                    opacity: 0.6;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}
